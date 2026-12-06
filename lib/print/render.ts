@@ -2,7 +2,7 @@ import 'server-only';
 // SVG → production PDF (vector) and PNG (raster), plus helpers for uploaded
 // artwork. Runs only on the server (PRD §7 "server-side where it counts").
 
-import PDFDocument from 'pdfkit';
+import { PDFDocument, ensureStdFonts } from './pdfkit';
 import SVGtoPDF from 'svg-to-pdfkit';
 import { Resvg } from '@resvg/resvg-js';
 import { PDFDocument as LibPDF } from 'pdf-lib';
@@ -19,6 +19,7 @@ export interface PdfBoxes {
 }
 
 export async function svgToPdf(svg: string, boxes: PdfBoxes): Promise<Buffer> {
+  ensureStdFonts();
   const w = boxes.widthMm * MM_TO_PT;
   const h = boxes.heightMm * MM_TO_PT;
   const doc = new PDFDocument({ size: [w, h], margin: 0, autoFirstPage: false, info: { Title: boxes.title, Creator: 'Digital Heroes print engine' }, pdfVersion: '1.6' });

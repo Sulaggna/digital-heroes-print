@@ -1,6 +1,6 @@
 import 'server-only';
 import path from 'node:path';
-import PDFDocument from 'pdfkit';
+import { PDFDocument, ensureStdFonts } from './print/pdfkit';
 import type { Order, OrderItem } from './types';
 import type { Settings } from './catalog';
 import { formatDate, formatMoney } from './money';
@@ -8,6 +8,7 @@ import { FONT_DIR } from './print/fonts-server';
 
 /** Tax invoice / receipt PDF for a paid order. Prices are tax-inclusive. */
 export function invoicePdf(order: Order, items: OrderItem[], customer: { email: string; full_name: string | null; company: string | null }, settings: Settings): Promise<Buffer> {
+  ensureStdFonts();
   const doc = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `Invoice ${order.order_number}` } });
   doc.registerFont('body', path.join(FONT_DIR, 'FiraSans-Regular.ttf'));
   doc.registerFont('bold', path.join(FONT_DIR, 'FiraSans-Bold.ttf'));
