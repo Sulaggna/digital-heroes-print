@@ -62,7 +62,7 @@ The return page also confirms payment with Stripe directly, so orders are marked
 
 1. Sign up, then configure race bibs and watch the price change. Set the quantity to 99, then 100, and see the 10 % discount apply.
 2. Open **Design it online**. Try dragging the number off the bib: it stops at the dashed printable area. Rotate it and it still stays inside.
-3. Attach a CSV with columns `number,name` (sample: `docs/sample-entry-list.csv`). The quantity becomes the row count.
+3. Attach a CSV with columns `number,name` (sample with 12 runners: `docs/sample-entry-list.csv`; race bibs have a minimum of 10). The quantity becomes the row count.
 4. **Add to cart**, then **Go to payment**, then **Confirm test payment**. Proof v1 appears.
 5. Request changes, then **Edit the artwork myself**. Proof v2 appears, and v1 is marked as changes requested.
 6. Approve v2. The order moves to Production.
