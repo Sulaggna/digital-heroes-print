@@ -16,6 +16,7 @@ export function SiteFooter() {
             <li><Link href="/products" className="hover:text-white">All products</Link></li>
             <li><Link href="/gallery" className="hover:text-white">Our work</Link></li>
             <li><Link href="/dashboard" className="hover:text-white">Your orders</Link></li>
+            <li><Link href="/docs" className="hover:text-white">Documentation</Link></li>
           </ul>
         </nav>
         <div className="text-sm text-plate-dark">

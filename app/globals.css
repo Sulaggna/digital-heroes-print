@@ -36,3 +36,22 @@ h1, h2, h3, h4 { @apply font-head tracking-tight text-ink; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Documentation pages (rendered markdown) */
+.doc-prose { max-width: 78ch; line-height: 1.65; }
+.doc-prose h1 { @apply mb-4 text-4xl font-bold; }
+.doc-prose h2 { @apply mb-3 mt-10 border-t border-plate-line pt-6 text-2xl font-bold; }
+.doc-prose h3 { @apply mb-2 mt-6 text-lg font-bold; }
+.doc-prose p, .doc-prose ul, .doc-prose ol { @apply mb-4; }
+.doc-prose ul { @apply list-disc pl-6; }
+.doc-prose ol { @apply list-decimal pl-6; }
+.doc-prose li { @apply mb-1; }
+.doc-prose a { @apply text-magenta underline decoration-magenta/30 underline-offset-2 hover:decoration-magenta; }
+.doc-prose strong { @apply font-medium text-ink; }
+.doc-prose code { @apply rounded-[3px] bg-plate px-1 py-0.5 text-[0.88em]; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.doc-prose pre { @apply mb-4 overflow-x-auto rounded-tile bg-ink p-4 text-sm leading-6 text-plate; }
+.doc-prose pre code { @apply bg-transparent p-0 text-inherit; }
+.doc-prose table { @apply mb-6 block w-full overflow-x-auto text-sm; border-collapse: collapse; }
+.doc-prose th { @apply border-b border-plate-dark px-3 py-2 text-left font-medium text-ink-soft; }
+.doc-prose td { @apply border-b border-plate-line px-3 py-2 align-top; }
+.doc-prose blockquote { @apply mb-4 border-l-4 border-magenta pl-4 text-ink-soft; }
