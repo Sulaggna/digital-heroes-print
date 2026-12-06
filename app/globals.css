@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-plate-light text-ink font-body antialiased; font-feature-settings: 'tnum' 1; }
+h1, h2, h3, h4 { @apply font-head tracking-tight text-ink; }
+:focus-visible { outline: 2px solid #E6007E; outline-offset: 2px; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-ctl px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-magenta text-white hover:bg-magenta-dark; }
+  .btn-ghost { @apply btn border border-plate-dark bg-paper text-ink hover:border-ink; }
+  .btn-quiet { @apply btn text-ink-soft hover:text-ink; }
+  .field { @apply block w-full rounded-ctl border border-plate-dark bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-ink focus:outline-none; }
+  .label { @apply mb-1 block text-sm font-medium text-ink-soft; }
+  .panel { @apply rounded-tile border border-plate-line bg-paper; }
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply border-b border-plate-line px-3 py-2 font-medium text-ink-soft; }
+  .table td { @apply border-b border-plate-line px-3 py-2 align-top; }
+}
+
+/* Printer's crop marks: the one decorative device. Wrap any block in .crop */
+.crop { position: relative; }
+.crop::before, .crop::after, .crop > .crop-b::before, .crop > .crop-b::after {
+  content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none;
+  border-color: #23272E; border-style: solid;
+}
+.crop::before { top: -8px; left: -8px; border-width: 0 1px 1px 0; }
+.crop::after { top: -8px; right: -8px; border-width: 0 0 1px 1px; }
+.crop > .crop-b::before { bottom: -8px; left: -8px; border-width: 1px 1px 0 0; }
+.crop > .crop-b::after { bottom: -8px; right: -8px; border-width: 1px 0 0 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
