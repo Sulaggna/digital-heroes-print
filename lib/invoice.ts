@@ -26,6 +26,7 @@ export function invoicePdf(order: Order, items: OrderItem[], customer: { email: 
     .text(`Invoice ${order.order_number}`, 350, 62, { width: 197, align: 'right' })
     .text(`Date ${formatDate(order.paid_at ?? order.created_at)}`, { width: 197, align: 'right' })
     .text(order.payment_status === 'paid' ? 'Paid in full' : 'Not paid', { width: 197, align: 'right' });
+  if (order.payment_status === 'paid' && order.gateway_payment_id) doc.text(`Payment ref ${order.gateway_payment_id}`, { width: 197, align: 'right' });
 
   doc.moveDown(3);
   const y0 = 140;

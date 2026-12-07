@@ -6,7 +6,7 @@ The PRD requires a **new** Supabase project and a **new** Vercel account. Do not
 
 1. Create a new account or organisation at supabase.com, then **New project**. Pick the Mumbai region for India and save the database password somewhere safe.
 2. **SQL Editor → New query**: paste all of `supabase/schema.sql` and run it. Then paste `supabase/seed.sql` and run it. Both files can safely be run again.
-3. **Authentication → Sign In / Providers → Email**: for review convenience, turn **off** "Confirm email" so test sign-ups can log in immediately. You can leave it on; sign-up then sends a confirmation link.
+3. **Authentication**: email verification is set up in step 6 (custom SMTP, Confirm email on).
 4. **Authentication → URL Configuration**: set **Site URL** to your Vercel URL (you can update it after step 2), and add `https://YOUR-APP.vercel.app/auth/callback` to the redirect URLs.
 5. **Project Settings → API**: copy the Project URL, the `anon` public key and the `service_role` key.
 
@@ -25,9 +25,9 @@ Push this folder to a new GitHub repository. `.gitignore` already excludes `.env
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key |
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role key (server only) |
 | `NEXT_PUBLIC_SITE_URL` | `https://YOUR-APP.vercel.app` |
-| `STRIPE_SECRET_KEY` | optional, `sk_test_…`. Leave empty for test mode |
-| `STRIPE_WEBHOOK_SECRET` | optional, see step 5 |
-| `RESEND_API_KEY` / `EMAIL_FROM` | optional, for real email |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Razorpay test keys (step 5) |
+| `RAZORPAY_WEBHOOK_SECRET` | optional backup webhook (step 5) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | same SMTP account as Supabase Auth (step 6) |
 
 3. Click **Deploy**. Then go back to Supabase step 1.4 and put in the real URL.
 
@@ -48,22 +48,27 @@ To make any existing user an admin instead, run this in the SQL editor:
 update public.profiles set role = 'admin' where email = 'you@example.com';
 ```
 
-## 5. Stripe (optional)
+## 5. Razorpay (payments)
 
-Without Stripe keys the checkout shows a **Test mode** payment page, and the rest of the flow is identical. To use real Stripe test payments:
+1. Sign up at razorpay.com. Test mode is available immediately, with no KYC.
+2. **Account & Settings → API Keys → Generate Test Key.** Put the Key ID in `RAZORPAY_KEY_ID` and the secret in `RAZORPAY_KEY_SECRET`.
+3. Optional backup: **Webhooks → Add**: `https://YOUR-APP.vercel.app/api/payments/razorpay/webhook`, event `payment.captured`, with a secret of your choice in `RAZORPAY_WEBHOOK_SECRET`.
+4. Redeploy. Test card: `5267 3181 8797 5449`, any future expiry, any CVV, then click **Success** on the test bank page.
 
-1. In the Stripe dashboard, in test mode, copy the secret key into `STRIPE_SECRET_KEY`.
-2. Go to **Developers → Webhooks → Add endpoint**: `https://YOUR-APP.vercel.app/api/stripe/webhook`, event `checkout.session.completed`. Copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
-3. Redeploy. Pay with test card `4242 4242 4242 4242`, any future date and any CVC.
+## 6. SMTP and email verification
 
-The return page also confirms payment with Stripe directly, so orders are marked paid even if the webhook is slow.
+1. Gmail: turn on 2-Step Verification, then create an **App password** (myaccount.google.com → Security → App passwords).
+2. Supabase → **Authentication → Emails → SMTP Settings**: enable custom SMTP. Host `smtp.gmail.com`, port `465`, username = the Gmail address, password = the app password, sender = the same address.
+3. Supabase → **Authentication → Sign In / Providers**: turn **Confirm email** on.
+4. Supabase → **Authentication → Emails → Confirm signup**: paste `supabase/email-templates/confirm-signup.html`.
+5. Vercel: set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASS` so order emails use the same account. Redeploy.
 
 ## 6. Smoke test (matches PRD §16)
 
 1. Sign up, then configure race bibs and watch the price change. Set the quantity to 99, then 100, and see the 10 % discount apply.
 2. Open **Design it online**. Try dragging the number off the bib: it stops at the dashed printable area. Rotate it and it still stays inside.
 3. Attach a CSV with columns `number,name` (sample with 12 runners: `docs/sample-entry-list.csv`; race bibs have a minimum of 10). The quantity becomes the row count.
-4. **Add to cart**, then **Go to payment**, then **Confirm test payment**. Proof v1 appears.
+4. **Add to cart**, then **Go to payment**, then **Pay** in Razorpay with the test card. Proof v1 appears.
 5. Request changes, then **Edit the artwork myself**. Proof v2 appears, and v1 is marked as changes requested.
 6. Approve v2. The order moves to Production.
 7. As admin: **Production console → Pipeline**, open the job and download the per-row PDFs/PNGs, the merged PDF or the zip. Move the job to Completed.

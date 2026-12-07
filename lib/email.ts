@@ -1,32 +1,54 @@
 import 'server-only';
+import nodemailer, { type Transporter } from 'nodemailer';
 import { supabaseAdmin } from './supabase/server';
 import { env, serverEnv } from './env';
 
 // Transactional email (PRD §13): order updates, proof status, completion.
-// Sends through Resend when RESEND_API_KEY is set; every message is also
-// written to email_log so admins can see what went out (or would have).
+// Sent over SMTP when SMTP_HOST/SMTP_USER/SMTP_PASS are set (the same SMTP
+// account Supabase Auth uses for verification emails), otherwise through
+// Resend if RESEND_API_KEY is set. Every message is also written to
+// email_log so admins can see what went out.
 
 export type EmailTemplate = 'order_paid' | 'proof_ready' | 'proof_approved' | 'changes_requested' | 'status_update' | 'order_completed';
 
-export async function sendEmail(opts: { to: string; subject: string; template: EmailTemplate; orderId?: string; lines: string[]; cta?: { label: string; path: string } }) {
+let transport: Transporter | null = null;
+function smtpTransport() {
+  const smtp = serverEnv().smtp;
+  if (!smtp) return null;
+  transport ??= nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.port === 465, // 465 = implicit TLS, 587 = STARTTLS
+    auth: { user: smtp.user, pass: smtp.pass },
+  });
+  return transport;
+}
+
+export async function deliver(to: string, subject: string, html: string): Promise<{ status: 'sent' | 'failed' | 'logged'; error: string | null }> {
   const { resendApiKey, emailFrom } = serverEnv();
-  const html = layout(opts.subject, opts.lines, opts.cta ? { label: opts.cta.label, url: `${env.siteUrl}${opts.cta.path}` } : undefined);
-  let status = 'logged';
-  let error: string | null = null;
-  if (resendApiKey) {
-    try {
+  const smtp = smtpTransport();
+  try {
+    if (smtp) {
+      await smtp.sendMail({ from: emailFrom, to, subject, html });
+      return { status: 'sent', error: null };
+    }
+    if (resendApiKey) {
       const r = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${resendApiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: emailFrom, to: opts.to, subject: opts.subject, html }),
+        body: JSON.stringify({ from: emailFrom, to, subject, html }),
       });
-      status = r.ok ? 'sent' : 'failed';
-      if (!r.ok) error = (await r.text()).slice(0, 500);
-    } catch (e) {
-      status = 'failed';
-      error = e instanceof Error ? e.message : String(e);
+      return r.ok ? { status: 'sent', error: null } : { status: 'failed', error: (await r.text()).slice(0, 500) };
     }
+    return { status: 'logged', error: null };
+  } catch (e) {
+    return { status: 'failed', error: (e instanceof Error ? e.message : String(e)).slice(0, 500) };
   }
+}
+
+export async function sendEmail(opts: { to: string; subject: string; template: EmailTemplate; orderId?: string; lines: string[]; cta?: { label: string; path: string } }) {
+  const html = emailLayout(opts.subject, opts.lines, opts.cta ? { label: opts.cta.label, url: `${env.siteUrl}${opts.cta.path}` } : undefined);
+  const { status, error } = await deliver(opts.to, opts.subject, html);
   await supabaseAdmin().from('email_log').insert({ to_email: opts.to, subject: opts.subject, template: opts.template, order_id: opts.orderId ?? null, status, error });
 }
 
@@ -34,7 +56,7 @@ function esc(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 }
 
-function layout(title: string, lines: string[], cta?: { label: string; url: string }) {
+export function emailLayout(title: string, lines: string[], cta?: { label: string; url: string }) {
   return `<!doctype html><html><body style="margin:0;background:#F4F5F2;font-family:Arial,sans-serif;color:#23272E">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border:1px solid #D3D5CF">

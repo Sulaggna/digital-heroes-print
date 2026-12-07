@@ -10,7 +10,8 @@ import type { Design, Order, Proof } from '@/lib/types';
 
 export const metadata = { title: 'Your account' };
 
-export default async function Overview() {
+export default async function Overview({ searchParams }: { searchParams: Promise<{ verified?: string }> }) {
+  const { verified } = await searchParams;
   const user = await requireRole('any', '/dashboard');
   const supabase = await supabaseServer();
   const [{ data: orders }, { data: proofs }, { data: designs }] = await Promise.all([
@@ -27,6 +28,7 @@ export default async function Overview() {
 
   return (
     <div className="space-y-10">
+      {verified === '1' && <p className="rounded-ctl bg-ok/10 p-3 text-sm text-ok" role="status">Your email address is verified. Welcome to Digital Heroes Print.</p>}
       <h1 className="text-3xl font-bold">Your account</h1>
 
       <section aria-labelledby="proofs-h">

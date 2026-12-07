@@ -57,7 +57,7 @@ export default async function Job({ params }: { params: Promise<{ id: string }> 
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusPill status={order.status} />
-          <span className={`rounded-ctl px-2 py-0.5 text-xs font-medium ${ctx.paid ? 'bg-ok/10 text-ok' : 'bg-bad/10 text-bad'}`}>{ctx.paid ? `Paid ${formatDate(order.paid_at)}${order.payment_ref === 'test' ? ' (test)' : ''}` : 'Unpaid'}</span>
+          <span className={`rounded-ctl px-2 py-0.5 text-xs font-medium ${ctx.paid ? 'bg-ok/10 text-ok' : 'bg-bad/10 text-bad'}`}>{ctx.paid ? `Paid ${formatDate(order.paid_at)}${order.gateway === 'razorpay' ? ` via Razorpay ${order.gateway_payment_id ?? ''}` : order.payment_ref === 'test' ? ' (simulated)' : ''}` : 'Unpaid'}</span>
           <span className={`rounded-ctl px-2 py-0.5 text-xs font-medium ${ctx.filesReady && ctx.allApproved ? 'bg-ok/10 text-ok' : 'bg-plate text-ink-soft'}`}>{ctx.filesReady && ctx.allApproved ? 'Ready for production' : 'Files locked'}</span>
         </div>
       </div>

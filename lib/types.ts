@@ -207,6 +207,9 @@ export interface Order {
   tax_total: number;
   total: number;
   payment_ref: string | null;
+  gateway: string | null;
+  gateway_order_id: string | null;
+  gateway_payment_id: string | null;
   paid_at: string | null;
   completed_at: string | null;
   archived: boolean;

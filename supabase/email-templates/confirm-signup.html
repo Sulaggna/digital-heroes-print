@@ -1,0 +1,17 @@
+<!-- Supabase → Authentication → Emails → Confirm signup.
+     Subject: Verify your email for Digital Heroes Print
+     Uses token_hash so the link works on any device (see app/auth/confirm/route.ts). -->
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#F4F5F2;font-family:Arial,sans-serif;color:#23272E">
+  <tr><td align="center" style="padding:32px 16px">
+    <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid #D3D5CF">
+      <tr><td style="height:6px;background:#E6007E"></td></tr>
+      <tr><td style="padding:28px">
+        <p style="margin:0 0 4px;font-size:13px;color:#7B828D">Digital Heroes Print</p>
+        <h1 style="margin:0 0 16px;font-size:22px">Verify your email address</h1>
+        <p style="margin:0 0 12px;font-size:15px;line-height:1.5">Thanks for signing up. Confirm that {{ .Email }} is your address to activate your account. You can sign in once it is verified.</p>
+        <p style="margin:24px 0"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard" style="background:#E6007E;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:4px;font-weight:bold;display:inline-block">Verify my email</a></p>
+        <p style="margin:0;font-size:13px;color:#7B828D">If you did not create an account, you can ignore this email.</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>

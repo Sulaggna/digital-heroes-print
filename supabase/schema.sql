@@ -232,6 +232,9 @@ create table if not exists public.orders (
   stripe_session_id text,
   stripe_payment_intent text,
   payment_ref text,
+  gateway text,                                -- 'razorpay' | 'stripe' | 'test'
+  gateway_order_id text,
+  gateway_payment_id text,
   paid_at timestamptz,
   completed_at timestamptz,
   archived boolean not null default false,
@@ -243,6 +246,7 @@ create table if not exists public.orders (
 );
 create index if not exists orders_customer_idx on public.orders (customer_id, created_at desc);
 create index if not exists orders_status_idx on public.orders (status, created_at desc);
+create index if not exists orders_gateway_order_idx on public.orders (gateway_order_id);
 drop trigger if exists orders_touch on public.orders;
 create trigger orders_touch before update on public.orders
   for each row execute function public.touch_updated_at();

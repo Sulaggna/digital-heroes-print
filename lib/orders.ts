@@ -138,20 +138,28 @@ async function setStatus(admin: Admin, order: Order, to: OrderStatus, actorId: s
  * Payment confirmed (Stripe webhook, Stripe return page, or test mode).
  * Idempotent: a second call for a paid order does nothing.
  */
-export async function markPaid(orderId: string, ref: { provider: 'stripe' | 'test'; sessionId?: string; paymentIntent?: string }) {
+export async function markPaid(orderId: string, ref: { provider: 'stripe' | 'razorpay' | 'test'; sessionId?: string; paymentIntent?: string; gatewayOrderId?: string; gatewayPaymentId?: string }) {
   const admin = supabaseAdmin();
   const { order, items, customer } = await loadOrder(admin, orderId);
   if (order.payment_status === 'paid') return order;
   const { data: updated } = await admin
     .from('orders')
-    .update({ payment_status: 'paid', paid_at: new Date().toISOString(), stripe_session_id: ref.sessionId ?? null, stripe_payment_intent: ref.paymentIntent ?? null, payment_ref: ref.provider })
+    .update({
+      payment_status: 'paid',
+      paid_at: new Date().toISOString(),
+      stripe_session_id: ref.sessionId ?? null,
+      stripe_payment_intent: ref.paymentIntent ?? null,
+      payment_ref: ref.provider,
+      // Gateway columns come from migration 002; only Razorpay payments write them.
+      ...(ref.provider === 'razorpay' ? { gateway: 'razorpay', gateway_order_id: ref.gatewayOrderId ?? null, gateway_payment_id: ref.gatewayPaymentId ?? null } : {}),
+    })
     .eq('id', orderId)
     .eq('payment_status', 'unpaid') // guards against a race between webhook and return page
     .select('*')
     .maybeSingle();
   if (!updated) return order;
   Object.assign(order, updated);
-  await setStatus(admin, order, 'order', null, ref.provider === 'test' ? 'Paid (test mode)' : 'Paid via Stripe');
+  await setStatus(admin, order, 'order', null, ref.provider === 'test' ? 'Paid (test mode)' : ref.provider === 'razorpay' ? `Paid via Razorpay (${ref.gatewayPaymentId})` : 'Paid via Stripe');
 
   // Clear the purchased designs from the cart.
   const designIds = items.map((i) => i.design_id).filter(Boolean) as string[];
